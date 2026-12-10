@@ -37,9 +37,20 @@ jobs:
           repository: llllOllOOll/spider
           ref: ${{ inputs.spider_ref || 'main' }}
           path: spider
+      # The Zig that Spider ref asks for: main and develop can need different
+      # releases (a nightly against main, a push against develop).
+      - name: The Zig this Spider needs
+        id: zig
+        run: |
+          version=$(sed -n 's/^ *\.minimum_zig_version = "\(.*\)",$/\1/p' spider/build.zig.zon)
+          if [ -z "$version" ]; then
+            echo "error: no minimum_zig_version in spider/build.zig.zon" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: mlugg/setup-zig@v2
         with:
-          version: 0.17.0
+          version: ${{ steps.zig.outputs.version }}
       - name: Every module against this Spider
         working-directory: spider-modules
         run: scripts/ecosystem.sh
