@@ -61,7 +61,7 @@ against a Spider checkout:
 
 - Spider's release gate runs it against each release candidate: a Spider
   release does not ship while an official module fails;
-- it runs nightly against Spider `main`;
+- it runs on every change and nightly against Spider `develop`;
 - when it passes on a new Spider version, the modules' ranges are extended
   to include it.
 
