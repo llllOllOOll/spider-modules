@@ -17,6 +17,7 @@ packages that plug into a Spider app through the module contract
 |---|---|---|
 | [`notify`](notify/) | Multi-channel notifications: transactional outbox, inbox, SSE, Web Push, FCM, email, retries and deduplication | `>=0.11.0-dev.1 <0.15.0` |
 | [`pdf`](pdf/) | PDF documents: write (fonts with subsetting and kerning, tables, paths, gradients, images, forms, bookmarks) and edit existing ones (merge, split, stamp, fill forms, encrypted files); std only | `>=0.11.0 <0.15.0` |
+| [`smtp`](smtp/) | Sends `spider.mail` through an SMTP server: STARTTLS or TLS with certificate checks, AUTH PLAIN/LOGIN, MIME with quoted-printable and encoded words, a deadline per send | `>=0.14.0-dev <0.15.0` |
 
 ## Using a module
 
@@ -38,8 +39,9 @@ Then `spider migrate` (the modules' migrations run before the app's) and
 `spider check --modules` (or just start the app: it refuses to listen while
 a module is not ready, and says why).
 
-`pdf` is wired the same way (`pdf/src/pdf.zig`, imported as `spider_pdf`);
-it has no migrations, and mounting it is optional.
+`pdf` and `smtp` are wired the same way (`pdf/src/pdf.zig` as
+`spider_pdf`, `smtp/src/smtp.zig` as `spider_smtp`); they have no
+migrations, and mounting them is optional.
 
 Add the repository to `build.zig.zon` pinned to a commit, which `zig
 fetch` writes with its hash:

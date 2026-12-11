@@ -90,6 +90,30 @@ pub fn build(b: *std.Build) void {
     b.step("pdf-roundtrip", "pdf: build zig-out/bin/pdf-roundtrip (load and save PDFs made by other tools)").dependOn(&b.addInstallArtifact(roundtrip, .{}).step);
 
     b.step("pdf-sample", "pdf: write zig-out/pdf-sample.pdf (-Dpdf-font=x.ttf adds a page in that font)").dependOn(&install_sample.step);
+
+    // ── smtp ────────────────────────────────────────────────────────────
+    const smtp_mod = b.createModule(.{
+        .root_source_file = b.path("smtp/src/smtp.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "spider", .module = spider_mod }},
+    });
+    const smtp_unit = b.addRunArtifact(b.addTest(.{ .root_module = smtp_mod }));
+    // The transport against a scripted SMTP server on 127.0.0.1.
+    const smtp_local = b.addRunArtifact(b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("smtp/test/local_test.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "spider", .module = spider_mod },
+            .{ .name = "spider_smtp", .module = smtp_mod },
+        },
+    }) }));
+    smtp_local.has_side_effects = true;
+    const smtp_step = b.step("test-smtp", "smtp: unit tests and a scripted local server");
+    smtp_step.dependOn(&smtp_unit.step);
+    smtp_step.dependOn(&smtp_local.step);
+    test_step.dependOn(smtp_step);
 }
 
 fn dbTest(

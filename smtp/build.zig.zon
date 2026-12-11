@@ -1,0 +1,7 @@
+.{
+    .name = .spider_smtp,
+    .version = "0.1.0",
+    .paths = .{""},
+    .fingerprint = 0x599b9465fd3b5dd8,
+    .dependencies = .{},
+}
